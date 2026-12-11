@@ -305,17 +305,23 @@ class FlagEngine:
 
 
 class MoserStrap(tk.Tk):
-    BG = "#10111b"
-    CARD = "#191b2b"
-    FG = "#eff1f8"
-    MUTED = "#a0a5bb"
-    ACCENT = "#e94560"
+    BG = "#0d1018"
+    SURFACE = "#121722"
+    CARD = "#171e2b"
+    CARD_HOVER = "#1c2635"
+    BORDER = "#273143"
+    FG = "#edf2f8"
+    MUTED = "#8995a8"
+    ACCENT = "#54d6c3"
+    ACCENT_DARK = "#163b3b"
+    BLUE = "#76a9fa"
+    PURPLE = "#b49aff"
 
     def __init__(self):
         super().__init__()
         self.title("MoserStrap — Roblox FastFlags")
-        self.geometry("900x620")
-        self.minsize(760, 500)
+        self.geometry("1120x760")
+        self.minsize(900, 620)
         self.configure(bg=self.BG)
         try:
             self.engine = FlagEngine()
@@ -330,69 +336,290 @@ class MoserStrap(tk.Tk):
         style = ttk.Style(self)
         style.theme_use("clam")
         style.configure("TFrame", background=self.BG)
-        style.configure("TLabel", background=self.BG, foreground=self.FG)
-        style.configure("Muted.TLabel", foreground=self.MUTED)
-        style.configure("TButton", padding=7)
-        style.configure("TNotebook", background=self.BG, borderwidth=0)
-        style.configure("TNotebook.Tab", padding=(14, 8))
+        style.configure("Card.TFrame", background=self.CARD)
+        style.configure("TLabel", background=self.BG, foreground=self.FG, font=("Segoe UI", 10))
+        style.configure("Muted.TLabel", background=self.BG, foreground=self.MUTED, font=("Segoe UI", 9))
+        style.configure("Card.TLabel", background=self.CARD, foreground=self.FG)
+        style.configure("CardMuted.TLabel", background=self.CARD, foreground=self.MUTED)
+        style.configure("PageTitle.TLabel", background=self.BG, foreground=self.FG, font=("Segoe UI", 20, "bold"))
+        style.configure("SectionTitle.TLabel", background=self.BG, foreground=self.FG, font=("Segoe UI", 13, "bold"))
+        style.configure("TButton", padding=(10, 7), background=self.CARD_HOVER,
+                        foreground=self.FG, borderwidth=0, font=("Segoe UI", 9, "bold"))
+        style.map("TButton", background=[("active", self.BORDER), ("pressed", self.ACCENT_DARK)])
+        style.configure("Accent.TButton", padding=(12, 8), background=self.ACCENT_DARK,
+                        foreground=self.ACCENT, borderwidth=0, font=("Segoe UI", 9, "bold"))
+        style.map("Accent.TButton", background=[("active", "#205451")])
+        style.configure("TEntry", fieldbackground="#10151f", foreground=self.FG,
+                        insertcolor=self.FG, bordercolor=self.BORDER, padding=8)
+        style.configure("TCombobox", fieldbackground="#10151f", foreground=self.FG,
+                        background=self.CARD, arrowcolor=self.MUTED, padding=7)
+        style.map("TCombobox", fieldbackground=[("readonly", "#10151f")],
+                  foreground=[("readonly", self.FG)])
         style.configure(
             "Treeview", background=self.CARD, fieldbackground=self.CARD,
-            foreground=self.FG, rowheight=27, borderwidth=0
+            foreground=self.FG, rowheight=31, borderwidth=0,
+            font=("Segoe UI", 9)
         )
-        style.configure("Treeview.Heading", background="#292c43", foreground=self.FG)
-        style.map("Treeview", background=[("selected", "#393e67")])
+        style.configure("Treeview.Heading", background=self.SURFACE, foreground=self.MUTED,
+                        font=("Segoe UI", 9, "bold"), relief="flat")
+        style.map("Treeview", background=[("selected", "#23403f")],
+                  foreground=[("selected", self.FG)])
 
     def _build(self) -> None:
-        header = ttk.Frame(self, padding=(18, 14))
-        header.pack(fill="x")
-        ttk.Label(header, text="⚡ MoserStrap", font=("TkDefaultFont", 18, "bold")).pack(side="left")
-        ttk.Button(header, text="Escolher arquivo…", command=self.choose_file).pack(side="right")
+        top = tk.Frame(self, bg=self.SURFACE, height=76)
+        top.pack(fill="x")
+        top.pack_propagate(False)
 
-        self.path_label = ttk.Label(self, style="Muted.TLabel", padding=(18, 0, 18, 10))
-        self.path_label.pack(fill="x")
-        self.notebook = ttk.Notebook(self)
-        self.notebook.pack(fill="both", expand=True, padx=12, pady=(0, 12))
+        brand = tk.Frame(top, bg=self.SURFACE)
+        brand.pack(side="left", padx=22, pady=12)
+        mark = tk.Frame(brand, bg=self.ACCENT_DARK, width=42, height=42)
+        mark.pack(side="left", padx=(0, 12))
+        mark.pack_propagate(False)
+        tk.Label(mark, text="M", bg=self.ACCENT_DARK, fg=self.ACCENT,
+                 font=("Segoe UI", 20, "bold")).place(relx=.5, rely=.5, anchor="center")
+        brand_text = tk.Frame(brand, bg=self.SURFACE)
+        brand_text.pack(side="left")
+        tk.Label(brand_text, text="MOSERSTRAP", bg=self.SURFACE, fg=self.FG,
+                 font=("Segoe UI", 13, "bold")).pack(anchor="w")
+        tk.Label(brand_text, text="FASTFLAGS CONTROL CENTER", bg=self.SURFACE, fg=self.MUTED,
+                 font=("Segoe UI", 8, "bold")).pack(anchor="w", pady=(2, 0))
 
-        self.home = ttk.Frame(self.notebook, padding=20)
-        self.presets_tab = ttk.Frame(self.notebook, padding=20)
-        self.flags_tab = ttk.Frame(self.notebook, padding=12)
-        self.database_tab = ttk.Frame(self.notebook, padding=12)
-        self.editor_tab = ttk.Frame(self.notebook, padding=20)
-        self.backup_tab = ttk.Frame(self.notebook, padding=12)
-        for frame, title in (
-            (self.home, "Início"), (self.presets_tab, "Presets"),
-            (self.flags_tab, "Flags"), (self.database_tab, "Banco de flags"),
-            (self.editor_tab, "Editor"),
-            (self.backup_tab, "Backups"),
-        ):
-            self.notebook.add(frame, text=title)
+        self.header_status = tk.Label(top, text="", bg=self.SURFACE, fg=self.MUTED,
+                                      font=("Segoe UI", 9))
+        self.header_status.pack(side="right", padx=(8, 20))
+        ttk.Button(top, text="Escolher arquivo", style="Accent.TButton",
+                   command=self.choose_file).pack(side="right", pady=17)
+        tk.Frame(self, bg=self.BORDER, height=1).pack(fill="x")
+
+        body = tk.Frame(self, bg=self.BG)
+        body.pack(fill="both", expand=True)
+        self.sidebar = tk.Frame(body, bg=self.SURFACE, width=218)
+        self.sidebar.pack(side="left", fill="y")
+        self.sidebar.pack_propagate(False)
+        tk.Label(self.sidebar, text="WORKSPACE", bg=self.SURFACE, fg=self.MUTED,
+                 font=("Segoe UI", 8, "bold")).pack(anchor="w", padx=19, pady=(24, 10))
+
+        self.page_host = tk.Frame(body, bg=self.BG)
+        self.page_host.pack(side="left", fill="both", expand=True)
+        self.pages: dict[str, tk.Frame] = {}
+        self.nav_buttons: dict[str, tk.Button] = {}
+
+        page_definitions = (
+            ("home", "Overview", "⌂"),
+            ("presets", "Presets", "▤"),
+            ("flags", "Active Flags", "⚑"),
+            ("database", "Flag Library", "▦"),
+            ("editor", "Manual Editor", "✎"),
+            ("backups", "Backups & JSON", "◫"),
+        )
+        self.page_titles = {
+            "home": "Overview",
+            "presets": "Presets",
+            "flags": "Active Flags",
+            "database": "Flag Library",
+            "editor": "Manual Editor",
+            "backups": "Backups & JSON",
+        }
+        for key, label, icon in page_definitions:
+            button = tk.Button(
+                self.sidebar, text=f"  {icon}     {label}", anchor="w",
+                command=lambda page=key: self.show_page(page),
+                bg=self.SURFACE, fg=self.MUTED, activebackground=self.CARD_HOVER,
+                activeforeground=self.FG, relief="flat", borderwidth=0,
+                font=("Segoe UI", 10), padx=13, pady=11, cursor="hand2",
+            )
+            button.pack(fill="x", padx=10, pady=2)
+            self.nav_buttons[key] = button
+
+        side_bottom = tk.Frame(self.sidebar, bg=self.SURFACE)
+        side_bottom.pack(side="bottom", fill="x", padx=17, pady=17)
+        tk.Frame(side_bottom, bg=self.BORDER, height=1).pack(fill="x", pady=(0, 13))
+        tk.Label(side_bottom, text="LOCAL CONFIGURATION", bg=self.SURFACE, fg=self.MUTED,
+                 font=("Segoe UI", 8, "bold")).pack(anchor="w")
+        self.sidebar_path = tk.Label(
+            side_bottom, text="", bg=self.SURFACE, fg=self.FG,
+            font=("Segoe UI", 8), justify="left", anchor="w", wraplength=175,
+        )
+        self.sidebar_path.pack(fill="x", pady=(5, 0))
+        tk.Label(side_bottom, text="MoserStrap  •  v3.0", bg=self.SURFACE, fg=self.MUTED,
+                 font=("Segoe UI", 8)).pack(anchor="w", pady=(14, 0))
+
+        content = tk.Frame(self.page_host, bg=self.BG)
+        content.pack(fill="both", expand=True, padx=27, pady=(19, 20))
+        self.page_heading = tk.Label(content, text="", bg=self.BG, fg=self.FG,
+                                     font=("Segoe UI", 18, "bold"), anchor="w")
+        self.page_heading.pack(fill="x", pady=(0, 16))
+        self.page_stack = tk.Frame(content, bg=self.BG)
+        self.page_stack.pack(fill="both", expand=True)
+
+        self.home = tk.Frame(self.page_stack, bg=self.BG)
+        self.presets_tab = ttk.Frame(self.page_stack, padding=4)
+        self.flags_tab = ttk.Frame(self.page_stack, padding=2)
+        self.database_tab = ttk.Frame(self.page_stack, padding=2)
+        self.editor_tab = ttk.Frame(self.page_stack, padding=4)
+        self.backup_tab = ttk.Frame(self.page_stack, padding=2)
+        self.pages = {
+            "home": self.home,
+            "presets": self.presets_tab,
+            "flags": self.flags_tab,
+            "database": self.database_tab,
+            "editor": self.editor_tab,
+            "backups": self.backup_tab,
+        }
+        for frame in self.pages.values():
+            frame.place(relx=0, rely=0, relwidth=1, relheight=1)
         self._build_home()
         self._build_presets()
         self._build_flags()
         self._build_database()
         self._build_editor()
         self._build_backups()
+        self.show_page("home")
+
+    def show_page(self, name: str) -> None:
+        self.pages[name].lift()
+        self.page_heading.configure(text=self.page_titles[name])
+        for key, button in self.nav_buttons.items():
+            active = key == name
+            button.configure(
+                bg=self.ACCENT_DARK if active else self.SURFACE,
+                fg=self.ACCENT if active else self.MUTED,
+                activebackground=self.CARD_HOVER,
+            )
 
     def _build_home(self) -> None:
-        ttk.Label(self.home, text="Gerencie suas configurações do Roblox", font=("TkDefaultFont", 17, "bold")).pack(anchor="w")
-        ttk.Label(self.home, text="Edite ClientAppSettings.json, aplique presets e mantenha cópias de segurança.",
-                  style="Muted.TLabel", wraplength=700).pack(anchor="w", pady=(8, 18))
-        self.summary = ttk.Label(self.home, text="", font=("TkDefaultFont", 12))
-        self.summary.pack(anchor="w", pady=(0, 18))
-        ttk.Label(self.home, text="Aviso: FastFlags podem ser removidas, ignoradas ou alteradas pelo Roblox. "
-                  "Este aplicativo não garante FPS, latência ou compatibilidade.",
-                  style="Muted.TLabel", wraplength=700).pack(anchor="w")
-        ttk.Button(self.home, text="Abrir pasta de backups", command=self.open_backups).pack(anchor="w", pady=18)
+        intro = tk.Frame(self.home, bg=self.BG)
+        intro.pack(fill="x", pady=(0, 19))
+        tk.Label(intro, text="Your Roblox setup, at a glance.", bg=self.BG, fg=self.FG,
+                 font=("Segoe UI", 19, "bold")).pack(anchor="w")
+        tk.Label(intro, text="Manage client flags, presets and local configuration from one place.",
+                 bg=self.BG, fg=self.MUTED, font=("Segoe UI", 10)).pack(anchor="w", pady=(5, 0))
+
+        cards = tk.Frame(self.home, bg=self.BG)
+        cards.pack(fill="x", pady=(0, 18))
+        self.metric_values: dict[str, tk.Label] = {}
+        metrics = (
+            ("ACTIVE FLAGS", "0", "Current client settings", self.ACCENT),
+            ("PRESETS", str(len(PRESETS)), "Ready-to-apply profiles", self.BLUE),
+            ("FLAG LIBRARY", str(len(FLAGS)), "Known flag definitions", self.PURPLE),
+            ("BACKUPS", "0", "Local restore points", "#f0b35d"),
+        )
+        for index, (title, value, caption, color) in enumerate(metrics):
+            card = tk.Frame(cards, bg=self.CARD, padx=16, pady=14,
+                            highlightbackground=self.BORDER, highlightthickness=1)
+            card.grid(row=0, column=index, padx=(0 if index == 0 else 8, 0), sticky="nsew")
+            cards.columnconfigure(index, weight=1, uniform="metric")
+            tk.Label(card, text=title, bg=self.CARD, fg=self.MUTED,
+                     font=("Segoe UI", 8, "bold")).pack(anchor="w")
+            value_label = tk.Label(card, text=value, bg=self.CARD, fg=color,
+                                   font=("Segoe UI", 23, "bold"))
+            value_label.pack(anchor="w", pady=(7, 0))
+            self.metric_values[title] = value_label
+            tk.Label(card, text=caption, bg=self.CARD, fg=self.MUTED,
+                     font=("Segoe UI", 8)).pack(anchor="w", pady=(2, 0))
+
+        action_header = tk.Frame(self.home, bg=self.BG)
+        action_header.pack(fill="x", pady=(3, 10))
+        tk.Label(action_header, text="Quick actions", bg=self.BG, fg=self.FG,
+                 font=("Segoe UI", 13, "bold")).pack(side="left")
+        ttk.Button(action_header, text="Browse presets", style="Accent.TButton",
+                   command=lambda: self.show_page("presets")).pack(side="right")
+        actions = tk.Frame(self.home, bg=self.BG)
+        actions.pack(fill="x", pady=(0, 17))
+        for label, detail, preset, color in (
+            ("Performance", "Lower graphics profile", "Desempenho", self.ACCENT),
+            ("FPS overlay", "Show frame-rate counter", "FPS e contador", self.BLUE),
+            ("Privacy", "Telemetry-related flags", "Zero Telemetry", self.PURPLE),
+        ):
+            tile = tk.Frame(actions, bg=self.CARD, padx=14, pady=12,
+                            highlightbackground=self.BORDER, highlightthickness=1,
+                            cursor="hand2")
+            tile.pack(side="left", fill="x", expand=True, padx=(0, 8))
+            tk.Label(tile, text=label, bg=self.CARD, fg=color,
+                     font=("Segoe UI", 10, "bold")).pack(anchor="w")
+            tk.Label(tile, text=detail, bg=self.CARD, fg=self.MUTED,
+                     font=("Segoe UI", 8)).pack(anchor="w", pady=(4, 0))
+            for widget in (tile, *tile.winfo_children()):
+                widget.bind("<Button-1>", lambda _event, name=preset: self.apply_preset(name))
+
+        lower = tk.Frame(self.home, bg=self.BG)
+        lower.pack(fill="both", expand=True)
+        preview_card = tk.Frame(lower, bg=self.CARD, padx=14, pady=12,
+                                highlightbackground=self.BORDER, highlightthickness=1)
+        preview_card.pack(side="left", fill="both", expand=True, padx=(0, 9))
+        preview_head = tk.Frame(preview_card, bg=self.CARD)
+        preview_head.pack(fill="x", pady=(0, 8))
+        tk.Label(preview_head, text="Current flags", bg=self.CARD, fg=self.FG,
+                 font=("Segoe UI", 11, "bold")).pack(side="left")
+        ttk.Button(preview_head, text="View all", command=lambda: self.show_page("flags")).pack(side="right")
+        self.home_preview = tk.Text(
+            preview_card, height=7, bg="#10151f", fg="#b8d9d2",
+            insertbackground=self.FG, selectbackground=self.ACCENT_DARK,
+            relief="flat", borderwidth=0, font=("Cascadia Mono", 9),
+            wrap="none", padx=10, pady=9,
+        )
+        self.home_preview.pack(fill="both", expand=True)
+        self.home_preview.configure(state="disabled")
+
+        note = tk.Frame(lower, bg=self.CARD, width=210, padx=14, pady=13,
+                        highlightbackground=self.BORDER, highlightthickness=1)
+        note.pack(side="left", fill="y")
+        note.pack_propagate(False)
+        tk.Label(note, text="CLIENT SETTINGS", bg=self.CARD, fg=self.MUTED,
+                 font=("Segoe UI", 8, "bold")).pack(anchor="w")
+        self.connection_value = tk.Label(note, text="Not selected", bg=self.CARD, fg="#f0b35d",
+                                         font=("Segoe UI", 12, "bold"))
+        self.connection_value.pack(anchor="w", pady=(10, 3))
+        tk.Label(note, text="FastFlags may be ignored or changed by Roblox. This app does not guarantee FPS or compatibility.",
+                 bg=self.CARD, fg=self.MUTED, justify="left", wraplength=175,
+                 font=("Segoe UI", 8)).pack(anchor="w", pady=(3, 12))
+        ttk.Button(note, text="Choose settings file", command=self.choose_file).pack(fill="x", pady=(0, 7))
+        ttk.Button(note, text="Open backups", command=self.open_backups).pack(fill="x")
 
     def _build_presets(self) -> None:
-        ttk.Label(self.presets_tab, text="Escolha um preset", font=("TkDefaultFont", 15, "bold")).pack(anchor="w")
-        ttk.Label(self.presets_tab, text="Aplicar um preset substitui as flags atuais. Um backup é feito antes da alteração.",
-                  style="Muted.TLabel", wraplength=700).pack(anchor="w", pady=(6, 14))
-        for name, flags in PRESETS.items():
-            row = ttk.Frame(self.presets_tab)
-            row.pack(fill="x", pady=5)
-            ttk.Label(row, text=f"{name} — {len(flags)} flags").pack(side="left")
-            ttk.Button(row, text="Aplicar", command=lambda preset=name: self.apply_preset(preset)).pack(side="right")
+        tk.Label(
+            self.presets_tab,
+            text="Choose a profile to quickly configure your client.",
+            bg=self.BG, fg=self.MUTED, font=("Segoe UI", 10),
+        ).pack(anchor="w", pady=(0, 14))
+        descriptions = {
+            "Desempenho": "A lighter visual profile with performance-oriented settings.",
+            "FPS e contador": "Set a frame target and enable the FPS overlay.",
+            "Gráficos padrão": "Restore common graphics overrides to higher values.",
+            "Zero Telemetry": "Set available telemetry-related flags.",
+            "Minimal": "Reduce visual extras and menu decoration.",
+            "Desenvolvedor": "Enable the FPS overlay and extra menu controls.",
+            "Áudio": "Configure the available audio options.",
+            "Rede": "Apply network-related client settings.",
+            "Limpar configurações": "Remove all configured flags from this file.",
+        }
+        grid = tk.Frame(self.presets_tab, bg=self.BG)
+        grid.pack(fill="both", expand=True)
+        for index, (name, flags) in enumerate(PRESETS.items()):
+            row, column = divmod(index, 3)
+            card = tk.Frame(
+                grid, bg=self.CARD, padx=14, pady=14,
+                highlightbackground=self.BORDER, highlightthickness=1,
+            )
+            card.grid(row=row, column=column, sticky="nsew", padx=(0 if column == 0 else 8, 0),
+                      pady=(0, 8))
+            grid.columnconfigure(column, weight=1, uniform="preset")
+            grid.rowconfigure(row, weight=1, uniform="preset_row")
+            head = tk.Frame(card, bg=self.CARD)
+            head.pack(fill="x")
+            tk.Label(head, text=name, bg=self.CARD, fg=self.FG,
+                     font=("Segoe UI", 11, "bold")).pack(side="left")
+            tk.Label(head, text=f"{len(flags)} flags", bg=self.ACCENT_DARK, fg=self.ACCENT,
+                     padx=7, pady=3, font=("Segoe UI", 8, "bold")).pack(side="right")
+            tk.Label(
+                card, text=descriptions[name], bg=self.CARD, fg=self.MUTED,
+                justify="left", anchor="nw", wraplength=210, height=3,
+                font=("Segoe UI", 9),
+            ).pack(fill="both", expand=True, pady=(11, 12))
+            ttk.Button(
+                card, text="Apply profile", style="Accent.TButton",
+                command=lambda preset=name: self.apply_preset(preset),
+            ).pack(anchor="w")
 
     def _build_flags(self) -> None:
         toolbar = ttk.Frame(self.flags_tab)
@@ -537,7 +764,7 @@ class MoserStrap(tk.Tk):
         value = self.engine.flags[name]
         self.type_var.set("Booleano" if isinstance(value, bool) else "Inteiro" if isinstance(value, int) else
                           "Decimal" if isinstance(value, float) else "Texto")
-        self.notebook.select(self.editor_tab)
+        self.show_page("editor")
 
     def remove_selected(self) -> None:
         selected = self.tree.selection()
@@ -622,9 +849,32 @@ class MoserStrap(tk.Tk):
             messagebox.showerror("Erro", f"Não foi possível abrir a pasta: {exc}", parent=self)
 
     def refresh(self) -> None:
-        self.path_label.configure(text=f"Arquivo: {self.engine.settings_path or 'não localizado — escolha um arquivo'}")
-        self.summary.configure(text=f"{len(self.engine.flags)} flags ativas  •  {len(PRESETS)} presets  •  "
-                                   f"{len(list(BACKUP_DIR.glob('ClientAppSettings_*.json'))) if BACKUP_DIR.exists() else 0} backups")
+        settings_path = self.engine.settings_path
+        is_file = bool(settings_path and settings_path.is_file())
+        backup_count = len(list(BACKUP_DIR.glob("ClientAppSettings_*.json"))) if BACKUP_DIR.exists() else 0
+        self.header_status.configure(
+            text="SETTINGS READY" if is_file else "NO SETTINGS FILE",
+            fg=self.ACCENT if is_file else "#f0b35d",
+        )
+        self.sidebar_path.configure(
+            text=str(settings_path) if settings_path else "Choose a ClientAppSettings.json file to get started."
+        )
+        if hasattr(self, "metric_values"):
+            self.metric_values["ACTIVE FLAGS"].configure(text=str(len(self.engine.flags)))
+            self.metric_values["BACKUPS"].configure(text=str(backup_count))
+        if hasattr(self, "home_preview"):
+            preview = json.dumps(self.engine.flags, indent=2, ensure_ascii=False) if self.engine.flags else (
+                "// No flags configured yet.\n// Apply a preset or add a flag from the library."
+            )
+            self.home_preview.configure(state="normal")
+            self.home_preview.delete("1.0", tk.END)
+            self.home_preview.insert("1.0", preview)
+            self.home_preview.configure(state="disabled")
+        if hasattr(self, "connection_value"):
+            self.connection_value.configure(
+                text="File ready" if is_file else "Not selected",
+                fg=self.ACCENT if is_file else "#f0b35d",
+            )
         if hasattr(self, "tree"):
             self.tree.delete(*self.tree.get_children())
             for name, value in sorted(self.engine.flags.items()):
